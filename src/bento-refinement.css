@@ -1272,41 +1272,40 @@
   .contact-form .button { width: auto; }
 }
 
-/* Asymmetric project bento: one featured tile, smaller tiles fill the side. */
+/* Asymmetric project bento: vary width and position while keeping card heights equal. */
 .projects-grid {
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: minmax(190px, auto);
+  grid-auto-rows: 250px;
   grid-auto-flow: row dense;
 }
 .projects-grid > .project-card {
   grid-column: span 5;
   grid-row: span 1;
-  min-height: 190px;
+  height: 250px;
+  min-height: 250px;
 }
 .projects-grid > .project-card--badge {
   grid-column: span 7;
-  grid-row: span 2;
-  min-height: 392px;
+  grid-row: span 1;
 }
+.projects-grid > .project-card--portfolio { grid-column: 5 / span 5; }
 .project-card--badge .project-copy,
 .project-card--cli .project-copy,
 .project-card--portfolio .project-copy { max-width: none; }
 .project-card--portfolio { background: #25262c; }
 .app-shell[data-theme="light"] .project-card--portfolio { background: #eee6e9; }
 @media (max-width: 980px) {
+  .projects-grid { grid-auto-rows: 250px; }
   .projects-grid > .project-card--badge {
     grid-column: span 12;
     grid-row: span 1;
-    min-height: 230px;
   }
   .projects-grid > .project-card:not(.project-card--badge) {
     grid-column: span 6;
     grid-row: span 1;
-    min-height: 210px;
   }
 }
 @media (max-width: 640px) {
   .projects-grid { display: block; }
-  .projects-grid > .project-card--badge { min-height: 280px; }
-  .projects-grid > .project-card:not(.project-card--badge) { min-height: 225px; }
+  .projects-grid > .project-card { height: 250px; min-height: 250px; }
 }
