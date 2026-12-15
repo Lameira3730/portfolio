@@ -1292,8 +1292,10 @@
 .project-card--badge .project-copy,
 .project-card--cli .project-copy,
 .project-card--portfolio .project-copy { max-width: none; }
-.project-card--portfolio { background: #25262c; }
-.app-shell[data-theme="light"] .project-card--portfolio { background: #eee6e9; }
+.project-card--portfolio,
+.project-card--linkbox { background: #25262c; }
+.app-shell[data-theme="light"] .project-card--portfolio,
+.app-shell[data-theme="light"] .project-card--linkbox { background: #eee6e9; }
 @media (max-width: 980px) {
   .projects-grid { grid-auto-rows: 250px; }
   .projects-grid > .project-card--badge {
