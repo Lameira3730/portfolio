@@ -1271,3 +1271,21 @@
   .contact-message, .contact-feedback { grid-column: 1; }
   .contact-form .button { width: auto; }
 }
+
+/* Three project cards share the same scale and content rhythm. */
+.project-card--badge,
+.project-card--cli,
+.project-card--portfolio {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+.project-card--badge .project-copy,
+.project-card--cli .project-copy,
+.project-card--portfolio .project-copy { max-width: none; }
+.project-card--portfolio { background: #30242a; }
+.app-shell[data-theme="light"] .project-card--portfolio { background: #f3dfe6; }
+@media (max-width: 980px) {
+  .project-card--badge,
+  .project-card--cli,
+  .project-card--portfolio { grid-column: span 6; grid-row: span 2; }
+}

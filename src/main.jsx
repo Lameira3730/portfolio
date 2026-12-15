@@ -10,6 +10,7 @@ const Arrow = () => <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true
 const projects = [
   { id: '01', type: 'Projeto académico', title: 'Digital Badge Platform', description: 'Badges digitais, competências e percursos de aprendizagem numa plataforma Web e Mobile.', kind: 'badge', href: 'https://pint-microsite-m58y.onrender.com/#home' },
   { id: '02', type: 'Projeto pessoal', title: 'Git-explain', description: 'CLI com IA que resume diffs e commits Git para facilitar a revisão de código.', kind: 'cli', href: 'https://github.com/Lameira3730/git-explain' },
+  { id: '03', type: 'Projeto pessoal', title: 'Portefólio pessoal', description: 'Website pessoal para apresentar os meus projetos e o meu percurso em desenvolvimento Web.', kind: 'portfolio', href: 'https://github.com/Lameira3730/portfolio' },
 ];
 
 function ProjectCard({ project }) {
