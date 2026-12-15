@@ -11,7 +11,7 @@ const projects = [
   { id: '01', type: 'Projeto académico', title: 'Digital Badge Platform', description: 'Badges digitais, competências e percursos de aprendizagem numa plataforma Web e Mobile.', kind: 'badge', href: 'https://pint-microsite-m58y.onrender.com/#home' },
   { id: '02', type: 'Projeto pessoal', title: 'Git-explain', description: 'CLI com IA que resume diffs e commits Git para facilitar a revisão de código.', kind: 'cli', href: 'https://github.com/Lameira3730/git-explain' },
   { id: '03', type: 'Projeto pessoal', title: 'Portefólio pessoal', description: 'Website pessoal para apresentar os meus projetos e o meu percurso em desenvolvimento Web.', kind: 'portfolio', href: 'https://github.com/Lameira3730/portfolio' },
-  { id: '04', type: 'Projeto pessoal', title: 'Lnkbox', description: 'Aplicação para guardar e organizar links num espaço pessoal.', kind: 'linkbox', href: 'https://github.com/Lameira3730/lnkbox' },
+  { id: '04', type: 'Projeto pessoal', title: 'Lnkbox', description: 'CVs interativos e páginas de perfil com editor visual, publicação por URL e exportação de PDF compatível com ATS.', kind: 'linkbox', href: 'https://github.com/Lameira3730/lnkbox' },
 ];
 
 function ProjectCard({ project }) {
