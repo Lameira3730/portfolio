@@ -1,6 +1,13 @@
 const recipient = 'goncalo.lameira@gmail.com';
 
 const sendJson = (res, status, body) => res.status(status).json(body);
+const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}[character]));
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -53,8 +60,35 @@ export default async function handler(req, res) {
         from: 'Portefólio Gonçalo Lameira <onboarding@resend.dev>',
         to: [recipient],
         reply_to: cleanEmail,
-        subject: `Mensagem do portefólio — ${cleanName}`,
-        text: `Nome: ${cleanName}\nEmail: ${cleanEmail}\n\n${cleanMessage}`,
+        subject: `[Portefólio] ${cleanName}`,
+        text: `NOVA MENSAGEM · PORTEFÓLIO\n\nDe: ${cleanName}\nEmail: ${cleanEmail}\n\nMENSAGEM\n${cleanMessage}\n\nPodes responder diretamente a este email para contactar ${cleanName}.`,
+        html: `
+          <!doctype html>
+          <html lang="pt-PT">
+            <body style="margin:0;padding:24px;background:#f4f1f2;color:#241a1e;font-family:Arial,Helvetica,sans-serif;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e8e0e3;border-radius:14px;overflow:hidden;">
+                <tr>
+                  <td style="padding:24px 28px;background:#f7759e;color:#24131a;">
+                    <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;">Portefólio · Contacto</p>
+                    <h1 style="margin:0;font-size:25px;line-height:1.2;font-weight:700;">Nova mensagem recebida</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:24px 28px 8px;">
+                    <p style="margin:0 0 5px;color:#78636b;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">De</p>
+                    <p style="margin:0;color:#241a1e;font-size:18px;font-weight:700;">${escapeHtml(cleanName)}</p>
+                    <p style="margin:5px 0 0;color:#78636b;font-size:14px;">${escapeHtml(cleanEmail)}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 28px 28px;">
+                    <div style="padding:18px 20px;background:#fbf7f8;border-left:3px solid #f7759e;border-radius:4px;color:#30252a;font-size:15px;line-height:1.65;overflow-wrap:anywhere;">${cleanMessage.split(/\r?\n/).map(escapeHtml).join('<br>')}</div>
+                    <p style="margin:16px 0 0;color:#78636b;font-size:12px;line-height:1.5;">Responde diretamente a este email para contactar ${escapeHtml(cleanName)}.</p>
+                  </td>
+                </tr>
+              </table>
+            </body>
+          </html>`,
       }),
       signal: AbortSignal.timeout(5000),
     });
