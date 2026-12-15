@@ -1288,7 +1288,7 @@
   grid-column: span 7;
   grid-row: span 1;
 }
-.projects-grid > .project-card--portfolio { grid-column: 5 / span 5; }
+.projects-grid > .project-card--portfolio { grid-column: 1 / span 5; }
 .project-card--badge .project-copy,
 .project-card--cli .project-copy,
 .project-card--portfolio .project-copy { max-width: none; }
