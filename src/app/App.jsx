@@ -154,6 +154,11 @@ function App() {
     const photo = photoRef.current;
     if (!photo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     let frame;
+    let gyroActive = false;
+    let gyroPermissionRequested = false;
+    let gyroBaseline = null;
+    const touchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const setPointer = (x, y) => {
       photo.style.setProperty('--photo-bg-x', `${x * -9}px`);
       photo.style.setProperty('--photo-bg-y', `${y * -9}px`);
@@ -165,10 +170,41 @@ function App() {
       photo.style.setProperty('--photo-person-tilt-y', `${x * 1.7}deg`);
     };
     const onPointerMove = (event) => {
+      if (event.pointerType === 'touch' && gyroActive) return;
       const bounds = photo.getBoundingClientRect();
       setPointer((event.clientX - bounds.left) / bounds.width - .5, (event.clientY - bounds.top) / bounds.height - .5);
     };
-    const onPointerLeave = () => setPointer(0, 0);
+    const onPointerLeave = (event) => {
+      if (event.pointerType === 'touch' && gyroActive) return;
+      setPointer(0, 0);
+    };
+    const onDeviceOrientation = (event) => {
+      if (event.beta === null || event.gamma === null) return;
+      gyroActive = true;
+      if (!gyroBaseline) {
+        gyroBaseline = { beta: event.beta, gamma: event.gamma };
+        return;
+      }
+      const x = clamp((event.gamma - gyroBaseline.gamma) / 30, -.5, .5);
+      const y = clamp((event.beta - gyroBaseline.beta) / 30, -.5, .5);
+      setPointer(x, y);
+    };
+    const onPhotoTap = () => {
+      if (!touchDevice || gyroPermissionRequested) return;
+      gyroPermissionRequested = true;
+      const Orientation = window.DeviceOrientationEvent;
+      if (!Orientation) return;
+      const enableGyroscope = () => {
+        window.addEventListener('deviceorientation', onDeviceOrientation);
+      };
+      if (typeof Orientation.requestPermission === 'function') {
+        Orientation.requestPermission().then((permission) => {
+          if (permission === 'granted') enableGyroscope();
+        }).catch(() => {});
+      } else {
+        enableGyroscope();
+      }
+    };
     const updateScroll = () => {
       frame = undefined;
       const bounds = photo.getBoundingClientRect();
@@ -179,13 +215,16 @@ function App() {
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(updateScroll);
     };
+    photo.addEventListener('click', onPhotoTap);
     photo.addEventListener('pointermove', onPointerMove);
     photo.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
     updateScroll();
     return () => {
+      photo.removeEventListener('click', onPhotoTap);
       photo.removeEventListener('pointermove', onPointerMove);
       photo.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
       window.removeEventListener('scroll', onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
