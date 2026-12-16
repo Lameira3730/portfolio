@@ -63,6 +63,15 @@ function App() {
     if (!locationMapsOpen && locationMapsHovered) closeLocationMaps();
     else setLocationMapsHovered(false);
   };
+  const enterLocationMaps = () => {
+    if (!locationMapsHovered) captureHeroLayout();
+    window.clearTimeout(locationReturnTimerRef.current);
+    window.clearTimeout(locationCloseTimerRef.current);
+    setLocationMapsClosing(false);
+    setLocationMapsReturning(false);
+    setLocationMapsHovered(true);
+    setLocationMapsActivated(true);
+  };
   useLayoutEffect(() => {
     const expanded = locationMapsOpen || locationMapsHovered || locationMapsClosing;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,19 +125,18 @@ function App() {
   }, [locationMapsOpen]);
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return undefined;
-    const sections = [...document.querySelectorAll('.canvas'), document.getElementById('contacto')].filter(Boolean);
-    document.documentElement.classList.add('motion-ready');
+    const sections = [...document.querySelectorAll('.canvas')];
+    if (!reducedMotion) document.documentElement.classList.add('motion-ready');
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.target.classList.contains('canvas')) entry.target.classList.toggle('is-visible', entry.isIntersecting);
         if (entry.target.classList.contains('journey-item')) entry.target.classList.toggle('is-visible', entry.isIntersecting);
-        if (entry.isIntersecting) setActiveSection(entry.target.id);
+        if (entry.target.classList.contains('canvas') && entry.isIntersecting) setActiveSection(entry.target.id);
         if (entry.target.id === 'inicio') setHeroVisible(entry.isIntersecting);
       });
     }, { threshold: 0.14, rootMargin: '0px 0px -7% 0px' });
     sections.forEach((section) => observer.observe(section));
-    document.querySelectorAll('.journey-item').forEach((item) => observer.observe(item));
+    if (!reducedMotion) document.querySelectorAll('.journey-item').forEach((item) => observer.observe(item));
     return () => {
       observer.disconnect();
       document.documentElement.classList.remove('motion-ready');
@@ -296,10 +304,10 @@ function App() {
     <svg className="shape-defs" aria-hidden="true" focusable="false"><defs><clipPath id="formation-l-shape" clipPathUnits="objectBoundingBox"><path d={formationLPath}><animate ref={formationMorphRef} attributeName="d" dur="320ms" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;.7;1" keySplines=".12 .95 .25 1;.35 0 .65 1" values={locationMapsOpen || locationMapsHovered || locationMapsClosing ? `${formationRectPath};${formationLOvershootPath};${formationLPath}` : `${formationLPath};${formationLOvershootPath};${formationRectPath}`} /></path></clipPath></defs></svg>
     <a className="skip" href="#conteudo">Saltar para o conteúdo</a>
     <nav className="side-nav" aria-label="Navegação entre secções">
-      <a href="#inicio" className={activeSection === 'inicio' ? 'active' : ''} aria-label="Início"><span></span><i>Início</i></a>
-      <a href="#sobre" className={activeSection === 'sobre' ? 'active' : ''} aria-label="Sobre mim e percurso"><span></span><i>Sobre</i></a>
-      <a href="#trabalho" className={activeSection === 'trabalho' ? 'active' : ''} aria-label="Projetos"><span></span><i>Projetos</i></a>
-      <a href="#contacto" className={activeSection === 'contacto' ? 'active' : ''} aria-label="Contacto"><span></span><i>Contacto</i></a>
+      <a href="#inicio" className={activeSection === 'inicio' ? 'active' : ''} aria-current={activeSection === 'inicio' ? 'location' : undefined} onClick={() => setActiveSection('inicio')} aria-label="Início"><span></span><i>Início</i></a>
+      <a href="#sobre" className={activeSection === 'sobre' ? 'active' : ''} aria-current={activeSection === 'sobre' ? 'location' : undefined} onClick={() => setActiveSection('sobre')} aria-label="Sobre mim e percurso"><span></span><i>Sobre</i></a>
+      <a href="#trabalho" className={activeSection === 'trabalho' ? 'active' : ''} aria-current={activeSection === 'trabalho' ? 'location' : undefined} onClick={() => setActiveSection('trabalho')} aria-label="Projetos"><span></span><i>Projetos</i></a>
+      <a href="#contacto" className={activeSection === 'contacto' ? 'active' : ''} aria-current={activeSection === 'contacto' ? 'location' : undefined} onClick={() => setActiveSection('contacto')} aria-label="Contacto"><span></span><i>Contacto</i></a>
       <button className="side-theme" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}>{theme === 'dark' ? '◐' : '◑'}</button>
     </nav>
     <main id="conteudo">
@@ -308,7 +316,7 @@ function App() {
           <article className="tile glass hero-title"><h1 id="hero-title">Gonçalo<br />Lameira.</h1><p>Computer Engineering Student | Software Engineering | Full Stack Development | AI &amp; Emerging Technologies</p><a className="button" href="#trabalho">Ver projetos <Arrow /></a></article>
           <article ref={photoRef} className="tile hero-photo"><img className="hero-photo__background" src={profileBackground} alt="" aria-hidden="true"/><img className="hero-photo__person" src={profilePerson} alt="Retrato de Gonçalo Lameira"/></article>
           <article className="tile availability"><span className="signal"></span><p className="label">Formação</p><strong>3.º ano de<br />Engenharia Informática.</strong><small>2026</small></article>
-          <div ref={locationWrapRef} className={`location-wrap${locationMapsOpen || locationMapsHovered || locationMapsClosing ? ' is-open' : ''}${locationMapsClosing ? ' is-closing' : ''}${locationMapsReturning ? ' is-returning' : ''}`} onMouseEnter={() => { if (!locationMapsHovered) captureHeroLayout(); window.clearTimeout(locationReturnTimerRef.current); window.clearTimeout(locationCloseTimerRef.current); setLocationMapsClosing(false); setLocationMapsReturning(false); setLocationMapsHovered(true); setLocationMapsActivated(true); }} onMouseLeave={leaveLocationMaps} onKeyDown={(event) => { if (event.key === 'Escape') { closeLocationMaps(); document.activeElement?.blur(); } }}>
+          <div ref={locationWrapRef} className={`location-wrap${locationMapsOpen || locationMapsHovered || locationMapsClosing ? ' is-open' : ''}${locationMapsClosing ? ' is-closing' : ''}${locationMapsReturning ? ' is-returning' : ''}`} onPointerEnter={(event) => { if (event.pointerType === 'mouse') enterLocationMaps(); }} onPointerLeave={(event) => { if (event.pointerType === 'mouse') leaveLocationMaps(); }} onKeyDown={(event) => { if (event.key === 'Escape') { closeLocationMaps(); document.activeElement?.blur(); } }}>
             {(locationMapsOpen || locationMapsHovered || locationMapsClosing) ? <div className="location-maps" id="location-maps" role="group" aria-label="Mapas de Vale de Cambra e Viseu" onClick={(event) => { if (!event.target.closest('a')) closeLocationMaps(); }}>
               {locationMaps.map((place) => <MapCard key={place.id} place={place} theme={theme} enabled={locationMapsActivated} />)}
               <div className="location-map-credit">© OpenMapTiles · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></div>

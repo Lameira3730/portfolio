@@ -1510,6 +1510,7 @@ html.motion-ready .journey-item.is-visible { opacity: 1; transform: translateY(0
   .location-wrap.is-open { grid-column: span 8; }
 }
 @media (max-width: 640px) {
+  .hero-photo { touch-action: pan-y; }
   .hero-grid:has(.location-wrap.is-open) { grid-auto-rows: auto; }
   .location-wrap { grid-column: auto; margin-bottom: 11px; }
   .location-wrap.is-open { grid-column: auto; width: 100%; }
